@@ -54,9 +54,14 @@ and one rule inverts in the recap.
 * The coda fades out over a black screen... with something reflected in it.
 
 ### Look
-6 themes (`civil`, `amber`, `institutional`, `emergency`, `teal`, `civildefence`). Real
-photos get mono / duotone / night / faded / xerox / infrared / halftone treatments and Ken
-Burns moves. The tape chain is vectorised numpy: bandwidth smear, chroma bleed, scanlines,
+6 themes (`civil`, `amber`, `institutional`, `emergency`, `teal`, `civildefence`). Scene
+photographs still come from Wikimedia Commons under free licences, but every online render
+now reserves searches for archival public-information material: civil-defence newsletters,
+shelters, warning equipment, call boxes and early television hardware. Those photographs are
+treated with mono / duotone / night / faded / xerox / infrared / halftone / archive-print looks
+and Ken Burns moves. The `archive` treatment adds coarse halftone, warm paper and imperfect
+two-colour registration. Per-film `.credits.txt` files retain the Commons title, author,
+licence and source page. The tape chain is vectorised numpy: bandwidth smear, chroma bleed, scanlines,
 vignette, rolling hum bar, streaky luma grain, chroma noise, head-switching noise,
 dropouts, tracking tears, skew, vertical roll, colour-killer and block glitches, with a
 crisp VCR OSD over the top. The entity's silhouette hides in photos and gets closer and
@@ -97,7 +102,11 @@ and `.credits.txt` for the Commons photos.
 
 ### Your own material
 * Put photos in `images/` and they're used before anything downloaded.
-* `user_image.png` becomes the first missing person's photo (and lends its skin grain to the entity).
+* `user_image.webp` becomes the first missing person's photo (and lends its skin grain to the entity).
+* Put distorted derivatives of your own drawing in `anomalies/`. They are kept out of the
+  normal photo pool and may appear as a single-frame splice during the interruption (34% chance
+  per film). The included variants are a persistence error, a wrongly assembled frame and a
+  duplicate image bleeding through the television.
 * `user_bg.png` is used as a scene.
 * In `config.json` → `personalization`: `town`, `agency`, `entity_name`, `missing_name`,
   `entity_rules` and extra `tts_lines` for the recap.
