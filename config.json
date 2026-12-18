@@ -43,7 +43,7 @@
 
   "user_assets": {
     "images_dir": "images",
-    "user_face": "user_image.png",
+    "user_face": "user_image.webp",
     "user_bg": "user_bg.png"
   }
 }
