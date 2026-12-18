@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 from .util import cover, font, value_noise
 
-PHOTO_STYLES = ["mono", "duotone", "night", "faded", "xerox", "infrared", "halftone"]
+PHOTO_STYLES = ["mono", "duotone", "night", "faded", "xerox", "infrared", "halftone", "archive"]
 
 
 # ---------------------------------------------------------------------------
@@ -71,6 +71,19 @@ def treat_photo(img: Image.Image, w: int, h: int, theme: dict, style: str, rng, 
         out = _duotone(1 - np.clip((ir - 0.2) * 1.6, 0, 1), (10, 2, 4), (250, 214, 210), gamma=0.8)
     elif style == "halftone":
         out = _halftone(np.clip(L * 1.1 - 0.05, 0, 1), cell=max(4, w // 140), ink=(16, 14, 12), paper=(226, 218, 196))
+    elif style == "archive":
+        # Institutional print: warm paper, coarse halftone, and a slight
+        # two-colour registration error. It should look reproduced, not clean.
+        paper = _halftone(np.clip((L - 0.07) * 1.18, 0, 1) ** 1.04,
+                          cell=max(5, w // 118), ink=(22, 23, 19), paper=(222, 214, 187))
+        a = np.asarray(paper, np.float32)
+        out = a.copy()
+        out[..., 0] = np.roll(a[..., 0], 2, axis=1) * 0.78 + a[..., 0] * 0.22
+        out[..., 2] = np.roll(a[..., 2], -1, axis=1) * 0.84 + a[..., 2] * 0.16
+        crease = int(rng.uniform(0.18, 0.82) * W)
+        out[:, max(0, crease - 1):crease + 1] *= 0.78
+        stain = value_noise(rng, H, W, octaves=(8, 16, 32), persistence=0.55)
+        out *= (0.96 + stain[..., None] * 0.07)
     else:
         out = np.asarray(img, np.float32)
     sat = theme.get("sat", 0.2)
