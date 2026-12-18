@@ -26,6 +26,20 @@ FREE_LICENCES = ("CC0", "PUBLIC DOMAIN", "PD", "CC BY", "CC-BY", "NO RESTRICTION
 PORTRAIT_QUERIES = ["vintage portrait photograph", "portrait photograph 1950s", "old studio portrait",
                     "portrait photograph 1930s", "school portrait 1970s", "passport photograph old",
                     "portrait of a man 1940s", "portrait of a woman 1920s"]
+
+# A second, deliberately narrower search pool: real public-information material
+# rather than generic stock photographs. Commons results keep their own licence
+# and author metadata for the per-film credits sidecar.
+ARCHIVE_QUERIES = [
+    "Survival Under Atomic Attack 1951",
+    "Civil Defense Newsletter MSA 1956",
+    "Examining sirens for Civil Defense 1951",
+    "Family Fallout Shelter Federal Civil Defense 1958",
+    "Bush TV22a",
+    "air raid warning siren police call box",
+    "civil defense shelter interior",
+    "British public information film 1970s",
+]
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp")
 
 
@@ -99,8 +113,13 @@ def fetch_images(queries: list[str], n_scene: int, n_portrait: int, rng, cache: 
         log(f"  [images] offline ({e})")
         return [], [], []
 
-    qs = list(queries)
-    rng.shuffle(qs)
+    scenario_qs = list(dict.fromkeys(queries))
+    rng.shuffle(scenario_qs)
+    archive_qs = list(ARCHIVE_QUERIES)
+    rng.shuffle(archive_qs)
+    # Keep the story-specific setting visible, but reserve two searches for
+    # authentic institutional/archive imagery in every online render.
+    scene_qs = scenario_qs[:3] + archive_qs[:2]
     pq = list(rng.choice(PORTRAIT_QUERIES, size=3, replace=False))
     results: dict[str, list] = {}
 
@@ -112,7 +131,7 @@ def fetch_images(queries: list[str], n_scene: int, n_portrait: int, rng, cache: 
             return q, []
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for q, items in ex.map(search, qs[:5] + pq):
+        for q, items in ex.map(search, scene_qs + pq):
             results[q] = items
 
     def take(qlist, n):
@@ -130,7 +149,7 @@ def fetch_images(queries: list[str], n_scene: int, n_portrait: int, rng, cache: 
             rounds += 1
         return picked
 
-    scene_items = take(qs[:5], n_scene + 3)
+    scene_items = take(scene_qs, n_scene + 3)
     port_items = take(pq, n_portrait + 2)
 
     def dl(it):

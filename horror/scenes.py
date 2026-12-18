@@ -133,6 +133,15 @@ def prepare(ctx: Ctx, segs, rng):
         elif k in ("photo_text", "traits", "signs", "intermission"):
             pass
 
+    # On some films, the interruption contains one isolated frame from the
+    # user's drawing. It is not a new scene: it is a fault in the recording.
+    if getattr(ctx, "anomalies", None):
+        for seg in segs:
+            if seg.kind == "interrupt" and rng.random() < 0.34:
+                seg.params["anomaly_step"] = int(rng.integers(2, max(3, int(seg.dur / 0.13) - 2)))
+                seg.params["anomaly_img"] = ctx.anomalies[int(rng.integers(0, len(ctx.anomalies)))]
+                seg.params["anomaly_invert"] = bool(rng.random() < 0.18)
+
     # the entity's body, built once
     ctx.figure = make_figure(int(h * 0.95), rng)
     ctx.crowd = [make_figure(int(h * 0.3), rng) for _ in range(4)]
@@ -507,6 +516,12 @@ def r_recap(ctx, seg, lt, p, T, rng):
 def r_interrupt(ctx, seg, lt, p, T, rng):
     w, h, s, st = ctx.w, ctx.h, ctx.s, ctx.story
     step = int(lt / 0.13)
+    if seg.params.get("anomaly_step") == step:
+        frame = np.asarray(seg.params["anomaly_img"]).copy()
+        if seg.params.get("anomaly_invert"):
+            frame = 255 - frame
+        shift = (-3, 1, 4)[int(T * ctx.fps) % 3]
+        return np.roll(frame, shift, axis=1)
     r2 = np.random.default_rng((seg.params["rng_seed"], step))
     roll = r2.random()
     if lt < 0.35 or lt > seg.dur - 0.3 or roll < 0.32:
