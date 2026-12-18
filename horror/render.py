@@ -22,12 +22,12 @@ from .sources import (fetch_images, fetch_weather, load_local_images, synth_port
 from .story import build_story
 
 STYLE_BY_THEME = {
-    "civil": ["duotone", "mono", "night", "faded"],
-    "amber": ["duotone", "mono", "xerox", "duotone"],
-    "institutional": ["faded", "halftone", "mono", "faded"],
-    "emergency": ["mono", "xerox", "infrared", "night"],
-    "teal": ["night", "duotone", "infrared", "mono"],
-    "civildefence": ["faded", "mono", "duotone", "night"],
+    "civil": ["duotone", "mono", "night", "faded", "archive"],
+    "amber": ["duotone", "mono", "xerox", "duotone", "archive"],
+    "institutional": ["faded", "halftone", "mono", "faded", "archive"],
+    "emergency": ["mono", "xerox", "infrared", "night", "archive"],
+    "teal": ["night", "duotone", "infrared", "mono", "archive"],
+    "civildefence": ["faded", "mono", "duotone", "night", "archive"],
 }
 
 _CTX: Ctx | None = None
@@ -185,6 +185,17 @@ def run(cfg: dict, root: Path, out_dir: Path, seed: int | None = None, contact_s
     log(f"[assets] {time.time() - t_start:.1f}s")
 
     local = load_local_images(root / str(ua.get("images_dir", "images")))
+    # These are not ordinary scene photographs. They are reserved for a
+    # one-frame splice during the interruption, so the user's drawing remains
+    # an intrusion rather than becoming wallpaper.
+    anomaly_raw = load_local_images(root / "anomalies")
+    anomaly_images = []
+    for i, raw in enumerate(anomaly_raw):
+        fitted = ImageOps.contain(raw, (w, int(h * 0.78)), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGB", (w, h), story.theme["bg"])
+        canvas.paste(fitted, ((w - fitted.width) // 2, (h - fitted.height) // 2))
+        anomaly_images.append(treat_photo(canvas, w, h, story.theme, "archive",
+                                          np.random.default_rng(seed + 200 + i), margin=1.0))
     bgp = root / str(ua.get("user_bg", "user_bg.png"))
     if bgp.exists():
         local.insert(0, Image.open(bgp).convert("RGB"))
@@ -209,7 +220,7 @@ def run(cfg: dict, root: Path, out_dir: Path, seed: int | None = None, contact_s
 
     face = make_face(int(w * 1.25), int(h * 1.25), rng, texture=real_portrait)
     ctx = Ctx(w=w, h=h, s=h / 480, fps=fps, story=story, theme=story.theme, theme_key=story.theme_key,
-              scenes=scenes, portraits_raw=portraits_raw, face=face,
+              scenes=scenes, anomalies=anomaly_images, portraits_raw=portraits_raw, face=face,
               face_frame=ImageOps.invert(face.resize((w, h))) if rng.random() < 0.5 else face.resize((w, h)),
               face_small=make_face(150, 200, rng, grin=rng.random() < 0.5),
               tape=Tape(w, h, seed, cfg), segments=segs)
