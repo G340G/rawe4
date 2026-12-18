@@ -31,14 +31,14 @@ PORTRAIT_QUERIES = ["vintage portrait photograph", "portrait photograph 1950s", 
 # rather than generic stock photographs. Commons results keep their own licence
 # and author metadata for the per-film credits sidecar.
 ARCHIVE_QUERIES = [
-    "civil defence poster 1950s",
-    "civil defense newsletter 1950s",
-    "air raid shelter 1950s",
-    "civil defence siren test 1950s",
-    "public information film control room 1970s",
-    "vintage television receiver 1950s",
-    "police call box air raid siren",
-    "home front warning equipment 1940s",
+    "Survival Under Atomic Attack 1951",
+    "Civil Defense Newsletter MSA 1956",
+    "Examining sirens for Civil Defense 1951",
+    "Family Fallout Shelter Federal Civil Defense 1958",
+    "Bush TV22a",
+    "air raid warning siren police call box",
+    "civil defense shelter interior",
+    "British public information film 1970s",
 ]
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp")
 
